@@ -105,13 +105,19 @@ class WebSearchAgent(BaseAgent):
         def shorten(value, limit=10):
             return " ".join(value.split()[:limit])
 
+        
+        geography = str(
+            getattr(idea, "geography", "") or "target market"
+        ).strip()
+
         queries = [
-            f"{shorten(solution)} competitors and platforms India",
-            f"{shorten(problem)} market demand research India",
-            f"{shorten(solution)} companies offering similar solutions India",
-            f"{shorten(customers)} needs and challenges {industry}",
-            f"{industry} market trends and customer adoption India"
+            f"{industry} market trends and demand in {geography}",
+            f"{solution} competitors and alternatives in {geography}",
+            f"{problem} solutions for {customers} in {geography}",
+            f"{industry} customer needs and adoption trends",
+            f"{solution} market size and growth opportunities"
         ]
+
 
         cleaned = []
         seen = set()

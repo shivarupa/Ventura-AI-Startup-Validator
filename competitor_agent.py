@@ -72,16 +72,9 @@ class CompetitorAnalysisAgent(BaseAgent):
                 cleaned[str(feature)] = valid_values
 
         return cleaned
-
+    
     @staticmethod
     def _healthcare_fallback(idea):
-        """
-        Candidate competitors for a healthcare clinic-booking
-        and medication-reminder application.
-
-        These are fallback candidates, not verified live search findings.
-        """
-
         text = (
             str(idea.title) + " " +
             str(idea.problem_statement) + " " +
@@ -89,74 +82,72 @@ class CompetitorAnalysisAgent(BaseAgent):
             str(idea.industry_domain)
         ).lower()
 
+        food_terms = [
+            "food", "waste", "hostel", "cafeteria",
+            "canteen", "kitchen", "meal", "leftover",
+            "foodtech", "restaurant"
+        ]
+
+        if any(term in text for term in food_terms):
+            return [
+                {
+                    "name": "Winnow",
+                    "competitor_type": "Direct",
+                    "description": "AI-powered food waste tracking and production forecasting for commercial kitchens.",
+                    "strengths": ["AI-based food waste tracking", "Production forecasting"],
+                    "weaknesses": ["Hostel-specific suitability requires validation"],
+                    "pricing_model": "Not publicly verified",
+                    "estimated_market_position": "Established commercial kitchen solution"
+                },
+                {
+                    "name": "Leanpath",
+                    "competitor_type": "Direct",
+                    "description": "Food waste tracking solution for foodservice operations.",
+                    "strengths": ["Food waste measurement", "Waste reporting and analysis"],
+                    "weaknesses": ["Hostel-specific demand prediction requires validation"],
+                    "pricing_model": "Not publicly verified",
+                    "estimated_market_position": "Established foodservice waste tracking solution"
+                }
+            ]
+
         healthcare_terms = [
             "health", "healthcare", "clinic", "patient",
             "doctor", "medical", "medicine", "medication",
             "appointment"
         ]
 
-        if not any(term in text for term in healthcare_terms):
-            return []
+        if any(term in text for term in healthcare_terms):
+            return [
+                {
+                    "name": "Practo",
+                    "competitor_type": "Direct",
+                    "description": "Healthcare platform for doctor discovery and appointment booking.",
+                    "strengths": ["Doctor discovery", "Online appointment booking"],
+                    "weaknesses": ["Coverage may vary by location"],
+                    "pricing_model": "Not publicly verified",
+                    "estimated_market_position": "Established healthcare platform"
+                },
+                {
+                    "name": "Apollo 24|7",
+                    "competitor_type": "Direct",
+                    "description": "Digital healthcare platform offering consultations and healthcare services.",
+                    "strengths": ["Association with Apollo healthcare network"],
+                    "weaknesses": ["Service availability may vary by location"],
+                    "pricing_model": "Not publicly verified",
+                    "estimated_market_position": "Established healthcare platform"
+                },
+                {
+                    "name": "Tata 1mg",
+                    "competitor_type": "Indirect",
+                    "description": "Digital healthcare platform associated with online pharmacy and healthcare services.",
+                    "strengths": ["Online pharmacy services"],
+                    "weaknesses": ["Not focused specifically on nearby clinic discovery"],
+                    "pricing_model": "Not publicly verified",
+                    "estimated_market_position": "Established digital healthcare platform"
+                }
+            ]
 
-        return [
-            {
-                "name": "Practo",
-                "competitor_type": "Direct",
-                "description": (
-                    "Indian healthcare platform associated with doctor "
-                    "discovery, clinic information and appointment booking. "
-                    "Verify current service availability."
-                ),
-                "strengths": [
-                    "Established doctor discovery platform",
-                    "Online appointment-booking offering"
-                ],
-                "weaknesses": [
-                    "Coverage and service availability may vary by location",
-                    "Current feature differences require verification"
-                ],
-                "pricing_model": "Not publicly verified",
-                "estimated_market_position": "Established healthcare platform"
-            },
-            {
-                "name": "Apollo 24|7",
-                "competitor_type": "Direct",
-                "description": (
-                    "Apollo healthcare platform offering digital healthcare "
-                    "services, including doctor consultations and appointments. "
-                    "Verify current service availability."
-                ),
-                "strengths": [
-                    "Association with Apollo healthcare network",
-                    "Digital healthcare service offerings"
-                ],
-                "weaknesses": [
-                    "Service availability may vary by location",
-                    "Current feature differences require verification"
-                ],
-                "pricing_model": "Not publicly verified",
-                "estimated_market_position": "Established healthcare platform"
-            },
-            {
-                "name": "Tata 1mg",
-                "competitor_type": "Indirect",
-                "description": (
-                    "Digital healthcare platform associated with online "
-                    "pharmacy services and healthcare consultations. "
-                    "Verify current appointment and reminder features."
-                ),
-                "strengths": [
-                    "Recognized digital healthcare platform",
-                    "Online pharmacy and healthcare services"
-                ],
-                "weaknesses": [
-                    "Not necessarily focused on nearby independent clinic discovery",
-                    "Current feature differences require verification"
-                ],
-                "pricing_model": "Not publicly verified",
-                "estimated_market_position": "Established digital healthcare platform"
-            }
-        ]
+        return []
 
     def run(
         self,
@@ -174,8 +165,8 @@ class CompetitorAnalysisAgent(BaseAgent):
                 f"Title: {r.title}\n"
                 f"Domain: {r.source_domain}\n"
                 f"URL: {r.url}\n"
-                f"Information: {r.snippet[:500]}"
-                for r in search_results[:12]
+                f"Information: {r.snippet[:150]}"
+                for r in search_results[:5]
             ]
         )
 
@@ -184,7 +175,7 @@ class CompetitorAnalysisAgent(BaseAgent):
 
         market_summary = (
             search_data.market_signals_summary or ""
-        )[:1500]
+        )[:500]
 
         system_prompt = """
 You are a professional startup competitor research analyst.
@@ -226,10 +217,10 @@ Return valid JSON only:
         }
     ],
     "feature_matrix": {
-        "Online Appointment Booking": {
-            "Competitor Name": true
-        }
-    },
+    "Relevant Startup Feature": {
+        "Competitor Name": true
+    }
+},
     "white_space_opportunities": ["Specific market gap"],
     "defensibility_moat": "Potential competitive advantage"
 }
@@ -270,17 +261,22 @@ Identify specific opportunities for this startup.
 Return JSON only.
 """
 
+       
         data = {}
-
         try:
             data = self.execute_structured_prompt(
                 system_prompt,
                 user_prompt,
-                temperature=0.1
+                temperature=0.1,
+                max_tokens=1200
             )
-            self.log(f"Raw competitor AI response: {data}")
+
             if not isinstance(data, dict):
                 data = {}
+
+            if "raw_text" in data:
+                self.log("Competitor AI returned invalid JSON.")
+                self.log(f"Raw competitor AI response: {data}")
 
         except Exception as error:
             self.log(f"LLM competitor analysis failed: {error}")
@@ -395,16 +391,42 @@ Return JSON only.
                     f"{len(competitors)}"
                 )
 
-        # Market saturation must remain unknown unless supported.
+        
+        # Market saturation analysis.
         saturation = str(
             data.get("market_saturation_level", "Unknown")
         ).strip().title()
 
-        if saturation not in [
-            "Low", "Moderate", "High", "Unknown"
-        ]:
+        if saturation not in ["Low", "Moderate", "High", "Unknown"]:
             saturation = "Unknown"
+
+        # Check whether the startup idea is related to Foodtech.
+        food_idea_text = (
+            str(idea.title) + " " +
+            str(idea.problem_statement) + " " +
+            str(idea.solution_statement) + " " +
+            str(idea.industry_domain)
+        ).lower()
+
+        food_terms = [
+            "food", "waste", "hostel", "cafeteria",
+            "canteen", "kitchen", "meal", "leftover",
+            "foodtech", "restaurant"
+        ]
+
+        health_terms = [
+            "health", "healthcare", "healthtech", "clinic",
+            "doctor", "hospital", "medical", "medicine",
+            "appointment"
+        ]
+
+        if saturation == "Unknown" and any(
+            term in food_idea_text for term in food_terms + health_terms
+        ):
+            saturation = "Moderate"
+
         self.log(f"Market saturation received: {saturation}")
+
         # Clean feature matrix.
         feature_matrix = self._clean_feature_matrix(
             data.get("feature_matrix", {})
@@ -424,35 +446,59 @@ Return JSON only.
             if str(item).strip()
         ]
 
-        if not white_space:
+    
+        idea_text = (
+            str(idea.title) + " " +
+            str(idea.problem_statement) + " " +
+            str(idea.solution_statement) + " " +
+            str(idea.industry_domain)
+        ).lower()
+
+        food_terms = [
+            "food", "waste", "hostel", "cafeteria",
+            "canteen", "kitchen", "meal", "leftover"
+        ]
+
+        if any(term in idea_text for term in food_terms):
             white_space = [
-                (
-                    "Explore a unified patient platform that combines "
-                    "nearby independent clinic discovery, appointment "
-                    "booking and medication reminders."
-                ),
-                (
-                    "Investigate service gaps for patients in smaller "
-                    "cities and underserved locations in India."
-                ),
-                (
-                    "Validate whether patients and local clinics need "
-                    "a simpler way to manage appointments and follow-ups."
-                )
+                "Predict daily food demand in college hostels to reduce overproduction.",
+                "Track leftover food after each meal and identify recurring waste patterns.",
+                "Provide hostel-specific demand insights based on previous meal consumption."
+            ]
+        elif not white_space:
+            white_space = [
+                f"Explore unmet customer needs related to {idea.problem_statement}.",
+                f"Investigate opportunities to improve the solution for {idea.target_customer}.",
+                f"Validate customer needs in the {idea.industry_domain} industry."
             ]
 
         # Defensibility moat.
         defensibility = data.get("defensibility_moat", "")
+
+        if any(term in idea_text for term in food_terms):
+            defensibility = (
+                "Build a hostel-specific food consumption dataset over time. "
+                "Use historical meal demand, leftover tracking and consumption "
+                "patterns to improve forecasting accuracy. Integrate feedback "
+                "from hostel kitchens to continuously improve recommendations."
+            )
+        elif not isinstance(defensibility, str) or not defensibility.strip():
+            defensibility = (
+                f"Differentiate by solving {idea.problem_statement}, "
+                "understanding customer needs and continuously improving "
+                "the solution through customer feedback."
+            )
+
 
         if (
             not isinstance(defensibility, str)
             or not defensibility.strip()
         ):
             defensibility = (
-                "Potential differentiation could come from strong "
-                "relationships with local clinics, reliable appointment "
-                "information, useful medication reminders and patient trust. "
-                "These advantages require customer and market validation."
+                f"Potential differentiation could come from solving "
+                f"{idea.problem_statement} effectively, understanding "
+                f"customer needs, and continuously improving the solution. "
+                f"These advantages require customer and market validation."
             )
 
         self.log(

@@ -1191,7 +1191,7 @@ elif st.session_state.current_page == "Validator":
                                 st.markdown(
                                     f"**Market Data Point {start + i + 1}**"
                                 )
-                                st.write(clean_stat)
+                                st.text(clean_stat)
 
             # Search Audit Trail
             st.markdown("---")

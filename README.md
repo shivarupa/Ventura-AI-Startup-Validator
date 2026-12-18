@@ -123,7 +123,7 @@ The platform follows a **Sequential Multi-Agent Pipeline with Context Passing**,
 ### 1. Installation
 Clone the repository and install dependencies:
 ```bash
-cd "c:\Users\pmrsa\OneDrive\Desktop\7"
+cd Ventura-AI-Startup-Validator
 pip install -r requirements.txt
 ```
 
@@ -174,7 +174,7 @@ RUNNING END-TO-END STARTUP VALIDATOR PIPELINE TEST
 ## 📁 Repository Directory Structure
 
 ```
-c:\Users\pmrsa\OneDrive\Desktop\7\
+Ventura-AI-Startup-Validator
 ├── app.py                      # Streamlit application UI (Dashboard, Stepper, Tabs, Advisor)
 ├── config.py                   # App metadata, model providers, and pipeline constants
 ├── models.py                   # Pydantic data models for all agent inputs and outputs
