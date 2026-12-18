@@ -23,8 +23,7 @@ from reportlab.platypus import (
     HRFlowable
 )
 from reportlab.pdfgen import canvas
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+
 
 from models import FullValidationReport
 
@@ -33,21 +32,7 @@ from models import FullValidationReport
 # 1. REGISTER FONTS
 # ---------------------------------------------------------
 
-pdfmetrics.registerFont(
-    TTFont("Ventura", r"C:\Windows\Fonts\arial.ttf")
-)
-
-pdfmetrics.registerFont(
-    TTFont("Ventura-Bold", r"C:\Windows\Fonts\arialbd.ttf")
-)
-
-pdfmetrics.registerFontFamily(
-    "Ventura",
-    normal="Ventura",
-    bold="Ventura-Bold",
-    italic="Ventura",
-    boldItalic="Ventura-Bold"
-)
+# Using built-in ReportLab fonts
 
 
 # ---------------------------------------------------------
@@ -103,7 +88,7 @@ class NumberedCanvas(canvas.Canvas):
     def draw_page_decorations(self, page_count):
         self.saveState()
 
-        self.setFont("Ventura", 8)
+        self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#64748B"))
 
         if self._pageNumber > 1:
@@ -163,7 +148,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     title_style = ParagraphStyle(
         "DocTitle",
         parent=styles["Normal"],
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         fontSize=24,
         leading=28,
         textColor=c_primary,
@@ -173,7 +158,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     tagline_style = ParagraphStyle(
         "DocTagline",
         parent=styles["Normal"],
-        fontName="Ventura",
+        fontName="Helvetica",
         fontSize=12,
         leading=16,
         textColor=c_accent,
@@ -183,7 +168,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     h1_style = ParagraphStyle(
         "SectionH1",
         parent=styles["Normal"],
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         fontSize=15,
         leading=19,
         textColor=c_primary,
@@ -195,7 +180,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     h2_style = ParagraphStyle(
         "SectionH2",
         parent=styles["Normal"],
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         fontSize=11,
         leading=15,
         textColor=c_primary,
@@ -207,7 +192,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     body_style = ParagraphStyle(
         "BodyDark",
         parent=styles["Normal"],
-        fontName="Ventura",
+        fontName="Helvetica",
         fontSize=9.5,
         leading=14,
         textColor=colors.HexColor("#1E293B"),
@@ -217,13 +202,13 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     body_bold = ParagraphStyle(
         "BodyDarkBold",
         parent=body_style,
-        fontName="Ventura-Bold"
+        fontName="Helvetica-Bold"
     )
 
     card_text = ParagraphStyle(
         "CardText",
         parent=styles["Normal"],
-        fontName="Ventura",
+        fontName="Helvetica",
         fontSize=8.5,
         leading=12,
         textColor=colors.HexColor("#334155")
@@ -235,7 +220,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
 
     super_header = ParagraphStyle(
         "SuperH",
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         fontSize=9,
         textColor=c_accent,
         leading=12,
@@ -272,7 +257,7 @@ def generate_pdf_report(report: FullValidationReport) -> bytes:
     verdict_style = ParagraphStyle(
         "Verdict",
         parent=card_text,
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         textColor=verdict_color
     )
 
@@ -769,14 +754,14 @@ def generate_text_pdf(content, heading):
     title_style = ParagraphStyle(
         "ExportTitle",
         parent=styles["Title"],
-        fontName="Ventura-Bold",
+        fontName="Helvetica-Bold",
         fontSize=20
     )
 
     body_style = ParagraphStyle(
         "ExportBody",
         parent=styles["Normal"],
-        fontName="Ventura",
+        fontName="Helvetica",
         fontSize=9,
         leading=13,
         wordWrap="CJK"
@@ -785,7 +770,7 @@ def generate_text_pdf(content, heading):
     heading_style = ParagraphStyle(
         "ExportHeading",
         parent=styles["Heading2"],
-        fontName="Ventura-Bold"
+        fontName="Helvetica-Bold",
     )
 
     story = [
